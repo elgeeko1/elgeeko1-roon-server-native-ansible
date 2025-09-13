@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: (c) 2025 Jeff C. Jensen
+# SPDX-License-Identifier: MIT
+
+---
+- name: Create /opt/RoonServer
+  become: true
+  ansible.builtin.file:
+    path: /opt/RoonServer
+    state: directory
+    owner: "{{ roon_service_user }}"
+    group: "{{ roon_service_user }}"
+
+- name: Create /var/roon
+  become: true
+  ansible.builtin.file:
+    path: /var/roon
+    state: directory
+    owner: "{{ roon_service_user }}"
+    group: "{{ roon_service_user }}"
+
+- name: Download RoonServer tarball
+  ansible.builtin.get_url:
+    url: "{{ roon_package_uri }}"
+    dest: /tmp/RoonServer.tar.bz2
+    mode: 0644
+
+- name: Extract RoonServer into /opt
+  become: true
+  become_user: "{{ roon_service_user }}"
+  ansible.builtin.unarchive:
+    src: /tmp/RoonServer.tar.bz2
+    dest: /opt
+    remote_src: true
+    creates: /opt/RoonServer/start.sh
+
+- name: Verify Roon installation via check.sh
+  become: true
+  become_user: "{{ roon_service_user }}"
+  register: roon_check
+  failed_when: roon_check.rc != 0
+  changed_when: false
+  ansible.builtin.command:
+    argv:
+      - /opt/RoonServer/check.sh
+
+- name: Install systemd unit for RoonServer
+  become: true
+  register: roonserver_systemd
+  ansible.builtin.template:
+    src: roonserver.service
+    dest: /etc/systemd/system/roonserver.service
+    mode: 0644
+
+- name: Enable and start RoonServer
+  become: true
+  ansible.builtin.systemd:
+    name: "{{ roon_service_name | default('roonserver') }}"
+    enabled: true
+    state: started
+    daemon_reload: "{{ roonserver_systemd.changed | default(true) }}"

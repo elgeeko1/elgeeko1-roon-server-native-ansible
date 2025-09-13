@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: (c) 2025 Jeff C. Jensen
+# SPDX-License-Identifier: MIT
+
+[Unit]
+Description=RoonServer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ roon_service_user | default('root') }}
+Environment=ROON_DATAROOT=/var/roon
+Environment=ROON_ID_DIR=/var/roon
+WorkingDirectory=/opt/RoonServer
+ExecStart=/opt/RoonServer/start.sh
+# Prefer systemd resource limits over passing --ulimit flag
+LimitNOFILE=8192
+Restart=on-abort
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

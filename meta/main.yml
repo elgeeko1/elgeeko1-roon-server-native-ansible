@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: (c) 2025 Jeff C. Jensen
+# SPDX-License-Identifier: MIT
+
+galaxy_info:
+  role_name: elgeeko1-roon-server-native-ansible
+  min_ansible_version: "2.16"
+  author: elgeeko1
+  description: "Deploy Roon Server as a native service."
+  license: MIT
+  platforms:
+    - name: Ubuntu
+      versions:
+        - all
+collections:
+  - community.general

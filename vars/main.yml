@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: (c) 2025 Jeff C. Jensen
+# SPDX-License-Identifier: MIT
+
+---
+roon_package_uri: "http://download.roonlabs.com/builds/RoonServer_linuxx64.tar.bz2"

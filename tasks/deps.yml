@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: (c) 2025 Jeff C. Jensen
+# SPDX-License-Identifier: MIT
+
+---
+- name: Apt install alsa
+  become: true
+  ansible.builtin.apt:
+    pkg:
+      - alsa
+      - alsa-utils
+      - alsa-tools
+      - libasound2-dev
+      - libasound2-data
+      - libasound2-plugins
+
+- name: Apt install ffmpeg
+  become: true
+  ansible.builtin.apt:
+    pkg: ffmpeg
+
+- name: Apt install cifs-utils and bzip2
+  become: true
+  ansible.builtin.apt:
+    pkg:
+      - cifs-utils
+      - bzip2
+
+- name: Add user to audio group
+  become: true
+  ansible.builtin.user:
+    name:   "{{ ansible_user }}"
+    groups: audio
+    append: true
